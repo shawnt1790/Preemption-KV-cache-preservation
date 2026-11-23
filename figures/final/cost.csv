@@ -1,0 +1,33 @@
+notice_s,strategy,runs,downtime_D_s,slow_recovery_R_s,preemptions_per_h,storage_usd_h,usd_per_1M_tokens
+0,No preservation,2,97.0,48.1,0,0.0,1.1851
+0,No preservation,2,97.0,48.1,1,0.0,1.2348
+0,No preservation,2,97.0,48.1,2,0.0,1.289
+0,No preservation,2,97.0,48.1,4,0.0,1.4128
+0,Write-through,2,97.0,11.0,0,0.276,1.8255
+0,Write-through,2,97.0,11.0,1,0.276,1.8819
+0,Write-through,2,97.0,11.0,2,0.276,1.942
+0,Write-through,2,97.0,11.0,4,0.276,2.0744
+0,Reactive flush,2,97.0,56.2,0,0.0,1.1851
+0,Reactive flush,2,97.0,56.2,1,0.0158,1.2761
+0,Reactive flush,2,97.0,56.2,2,0.0317,1.3756
+0,Reactive flush,2,97.0,56.2,4,0.0633,1.6051
+0,Hybrid,2,97.0,59.3,0,0.0518,1.3052
+0,Hybrid,2,97.0,59.3,1,0.0678,1.4034
+0,Hybrid,2,97.0,59.3,2,0.0839,1.5109
+0,Hybrid,2,97.0,59.3,4,0.116,1.7599
+30,No preservation,2,97.0,51.8,0,0.0,1.1851
+30,No preservation,2,97.0,51.8,1,0.0,1.2362
+30,No preservation,2,97.0,51.8,2,0.0,1.2918
+30,No preservation,2,97.0,51.8,4,0.0,1.4198
+30,Write-through,2,97.0,3.9,0,0.276,1.8255
+30,Write-through,2,97.0,3.9,1,0.276,1.8781
+30,Write-through,2,97.0,3.9,2,0.276,1.9338
+30,Write-through,2,97.0,3.9,4,0.276,2.0559
+30,Reactive flush,2,97.0,1.9,0,0.0,1.1851
+30,Reactive flush,2,97.0,1.9,1,0.0118,1.2467
+30,Reactive flush,2,97.0,1.9,2,0.0236,1.3119
+30,Reactive flush,2,97.0,1.9,4,0.0472,1.4544
+30,Hybrid,2,97.0,2.9,0,0.0518,1.3052
+30,Hybrid,2,97.0,2.9,1,0.0636,1.3708
+30,Hybrid,2,97.0,2.9,2,0.0755,1.4402
+30,Hybrid,2,97.0,2.9,4,0.0993,1.5921
