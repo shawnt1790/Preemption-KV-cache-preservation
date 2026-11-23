@@ -1,0 +1,43 @@
+strategy,seconds_since_kill,median_ttft_ms,requests
+Reactive flush,-55.0,210.5,33
+Reactive flush,-45.0,195.4,31
+Reactive flush,-35.0,241.1,50
+Reactive flush,-25.0,232.3,46
+Reactive flush,-15.0,212.3,46
+Reactive flush,-5.0,206.1,28
+Reactive flush,95.0,1924.6,14
+Reactive flush,105.0,1396.6,36
+Reactive flush,115.0,799.0,41
+Reactive flush,125.0,982.5,43
+Reactive flush,135.0,358.5,51
+Reactive flush,145.0,357.8,47
+Reactive flush,155.0,314.4,32
+Reactive flush,165.0,318.4,48
+Reactive flush,175.0,255.0,47
+Reactive flush,185.0,279.1,39
+Reactive flush,195.0,259.3,32
+Reactive flush,205.0,255.3,40
+Reactive flush,215.0,268.9,49
+Reactive flush,225.0,264.5,43
+Reactive flush,235.0,232.0,39
+Hybrid,-55.0,200.7,33
+Hybrid,-45.0,188.9,31
+Hybrid,-35.0,242.8,51
+Hybrid,-25.0,228.1,49
+Hybrid,-15.0,204.7,45
+Hybrid,-5.0,209.9,29
+Hybrid,95.0,1605.8,18
+Hybrid,105.0,924.5,37
+Hybrid,115.0,633.7,41
+Hybrid,125.0,819.7,43
+Hybrid,135.0,341.1,51
+Hybrid,145.0,329.1,46
+Hybrid,155.0,278.1,32
+Hybrid,165.0,299.8,49
+Hybrid,175.0,284.0,47
+Hybrid,185.0,283.5,39
+Hybrid,195.0,239.9,32
+Hybrid,205.0,265.4,40
+Hybrid,215.0,285.6,49
+Hybrid,225.0,277.2,43
+Hybrid,235.0,236.7,39
