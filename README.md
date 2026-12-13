@@ -6,7 +6,7 @@ When a spot GPU is preempted, its prefix KV cache is lost and every returning re
 
 **Final results:** the figures in `figures/final/` (made by `analysis/make_final_figures.sh`) and the cost model `analysis/cost_model.py`. On top of the midterm findings below: at our load, preservation buys latency but not dollars. Spot with no preservation or a reactive flush is the cheapest per token, the hybrid costs 11–14% more, and write-through costs more than an on-demand GPU above about 2.7 preemptions per hour with our emulated 97 s downtime. At 0 s notice the hybrid's kept prefixes are only fast when the replacement has spare capacity (the 2 req/s diagnostic runs, two seeds).
 
-**Midterm results (2026-11-10):** `docs/midterm.md`, with the figures in `figures/`. In short: losing the cache turns a ~220 ms median TTFT into 6–9 s for the first minute after a restart. Anything that keeps the hot set recovers at ~0.5 s. With 30 s of notice, reactive flush saves the whole 11.3 GB hot set, so it matches write-through. At 0 s notice only write-through helps. Write-through holds 5.3× more storage than hybrid, at no measurable latency cost.
+**Midterm results:** `docs/midterm.md`, with the figures in `figures/`. In short: losing the cache turns a ~220 ms median TTFT into 6–9 s for the first minute after a restart. Anything that keeps the hot set recovers at ~0.5 s. With 30 s of notice, reactive flush saves the whole 11.3 GB hot set, so it matches write-through. At 0 s notice only write-through helps. Write-through holds 5.3× more storage than hybrid, at no measurable latency cost.
 
 ## How the pieces fit
 
