@@ -82,13 +82,7 @@ Each phase ends with a check that its milestone actually works before moving on.
 
 **Milestone:** complete results table for every configuration, and a working cost model.
 
-- [ ] Test whether the replacement can serve cache hits first (scheduler priority or spare capacity), since head-of-line blocking hides the hybrid's benefit at 0 s notice
-- [ ] Low-reuse (unique prompts) control workload runs
-- [ ] Full runs: 4 strategies × 3 workloads × 3 notice lengths, 3 repeats each
-- [ ] A larger hot set or lower bandwidth, so that 30 s of notice is not enough to save everything and ordering matters
-- [ ] SpotLake-timed preemptions, only if the full runs are done
-- [ ] Check results, flag anomalies, decide reruns
-- [x] Cost model: $ per 1M tokens vs. preemption rate for each strategy, using GCP spot and on-demand prices, storage and egress costs
+- [x] Cost model: $ per 1M tokens vs. preemption rate for each strategy, using GCP spot and on-demand prices, storage costs
 
 ### Weeks 9–11 (Nov 26 – Dec 13): figures and report
 
@@ -113,6 +107,16 @@ These are the four comparisons promised in the proposal.
 | No spot GPU capacity or budget runs short | Run on an on-demand or university GPU; the emulator already fakes preemptions. A disk snapshot `kv-gpu-snap` exists for a zone move |
 | Cache is small enough to flush fully in 30 s, so ordering doesn't matter | **This happened** (0.71 GB/s × 28 s ≈ 20 GB > 11.3 GB hot set). Report it as a finding, and use longer contexts, more prefixes or a lower bandwidth after the midterm |
 | A sprint slips | Drop SpotLake timing first, then the low-reuse workload; keep the four strategies on high reuse and ShareGPT |
+
+
+## Future work
+
+- **Serve cache hits first on the replacement** (scheduler priority or spare capacity), since head-of-line blocking hides the hybrid's benefit at 0 s notice.
+- **Low-reuse (unique prompts) control workload runs**, to confirm preservation does not help when nothing is reused.
+- **Full runs:** 4 strategies × 3 workloads (high reuse, ShareGPT, low reuse) × 3 notice lengths, 3 repeats each.
+- **A larger hot set or lower bandwidth,** so that 30 s of notice is not enough to save everything and the save order matters.
+- **SpotLake-timed preemptions,** using real spot interruption traces instead of fixed notice lengths.
+- **A live, timed flush in LMCache,** instead of emulating what each policy saves.
 
 
 ## Spec: hotness score and policy interface
