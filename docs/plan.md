@@ -1,6 +1,6 @@
 # Plan: Preemption-Aware KV Cache Preservation (Group 3)
 
-The midterm checkpoint on Wed Nov 11 covers proposal weeks 1–6: testbed, workloads, preemption emulator, and all four strategies tested. The three weeks to the final presentation on Wed Dec 2 cover weeks 7–10: full experiments, the cost model, and figures.
+The midterm checkpoint on Wed Nov 11 covers proposal weeks 1–6: testbed, workloads, preemption emulator, and all four strategies tested. The three weeks to the final presentation on Wed Dec 2 cover weeks 7–10: the cost model and figures.
 
 Progress, decisions and deviations from this plan: `docs/progress-log.md`. Midterm results and slide content: `docs/midterm.md`.
 
@@ -74,13 +74,9 @@ The expected headline was: at 0 s notice, reactive flush saves nothing and match
 - **Hotness is tracked at the request level** from the workload log instead of inside LMCache.
 - One model, one GPU type, high-reuse workload.
 
-## After the midterm
+## After the midterm 
 
-Each phase ends with a check that its milestone actually works before moving on.
-
-### Weeks 7–8 (Nov 12–25): full experiments and cost model
-
-**Milestone:** complete results table for every configuration, and a working cost model.
+### Weeks 7–8 (Nov 12–25): cost model
 
 - [x] Cost model: $ per 1M tokens vs. preemption rate for each strategy, using GCP spot and on-demand prices, storage costs
 
@@ -108,7 +104,6 @@ These are the four comparisons promised in the proposal.
 | Cache is small enough to flush fully in 30 s, so ordering doesn't matter | **This happened** (0.71 GB/s × 28 s ≈ 20 GB > 11.3 GB hot set). Report it as a finding, and use longer contexts, more prefixes or a lower bandwidth after the midterm |
 | A sprint slips | Drop SpotLake timing first, then the low-reuse workload; keep the four strategies on high reuse and ShareGPT |
 
-
 ## Future work
 
 - **Serve cache hits first on the replacement** (scheduler priority or spare capacity), since head-of-line blocking hides the hybrid's benefit at 0 s notice.
@@ -117,7 +112,6 @@ These are the four comparisons promised in the proposal.
 - **A larger hot set or lower bandwidth,** so that 30 s of notice is not enough to save everything and the save order matters.
 - **SpotLake-timed preemptions,** using real spot interruption traces instead of fixed notice lengths.
 - **A live, timed flush in LMCache,** instead of emulating what each policy saves.
-
 
 ## Spec: hotness score and policy interface
 
