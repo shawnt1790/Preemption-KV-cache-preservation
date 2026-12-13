@@ -1,10 +1,13 @@
 .venv/
 __pycache__/
-results/*.csv
-*.json
 data/
-# Emulator runs are shared so Person B can plot them (small: one CSV + JSON per run).
+*.json
+results/*.csv
+# Emulator runs and the midterm tables are committed so anyone can re-plot them
+# (small: one CSV + JSON per run).
 !results/runs/**/*.csv
 !results/runs/**/*.json
 !results/keymap.json
 !results/midterm_*.csv
+!results/run_log.csv
+!results/spend_log.csv
