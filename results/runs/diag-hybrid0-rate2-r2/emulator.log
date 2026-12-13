@@ -1,0 +1,6 @@
+stopped
+vllm pid 6881 (config: /home/shawn/repo/infra/lmcache-remote.yaml)
+ready after ~69 s
+killed
+vllm pid 7488 (config: /home/shawn/repo/infra/lmcache-remote.yaml)
+ready after ~70 s
