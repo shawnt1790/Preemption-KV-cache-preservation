@@ -4,6 +4,8 @@ CS 6111 Cloud Computing, Group 3.
 
 When a spot GPU is preempted, its prefix KV cache is lost and every returning request has to recompute its context. This project compares four ways to preserve that cache in a durable store: no preservation, always-on write-through, reactive flush on notice, and a hybrid that keeps the hottest prefixes copied in advance.
 
+**Final results:** the figures in `figures/final/` (made by `analysis/make_final_figures.sh`) and the cost model `analysis/cost_model.py`. On top of the midterm findings below: at our load, preservation buys latency but not dollars. Spot with no preservation or a reactive flush is the cheapest per token, the hybrid costs 11–14% more, and write-through costs more than an on-demand GPU above about 2.7 preemptions per hour with our emulated 97 s downtime. At 0 s notice the hybrid's kept prefixes are only fast when the replacement has spare capacity (the 2 req/s diagnostic runs, two seeds).
+
 **Midterm results (2026-11-10):** `docs/midterm.md`, with the figures in `figures/`. In short: losing the cache turns a ~220 ms median TTFT into 6–9 s for the first minute after a restart. Anything that keeps the hot set recovers at ~0.5 s. With 30 s of notice, reactive flush saves the whole 11.3 GB hot set, so it matches write-through. At 0 s notice only write-through helps. Write-through holds 5.3× more storage than hybrid, at no measurable latency cost.
 
 ## How the pieces fit
@@ -15,7 +17,7 @@ workload/workload_gen.py ──requests──▶ vLLM + LMCache (kv-gpu, L4) ─
 emulator/preempt.py ── notice → policy/policy.py (which prefixes survive) → kill → delete the rest → restart
         │
         ▼
-results/runs/<run_id>/ ──▶ emulator/summarize.py (tables)  ·  analysis/make_figures.sh (figures)
+results/runs/<run_id>/ ──▶ emulator/summarize.py (tables)  ·  analysis/make_final_figures.sh (figures + cost model)
 ```
 
 | Folder | What's in it |
@@ -23,10 +25,10 @@ results/runs/<run_id>/ ──▶ emulator/summarize.py (tables)  ·  analysis/ma
 | `infra/` | GPU VM setup (pinned vLLM 0.32.0 + LMCache 0.5.7), `serve.sh` / `stop.sh`, Redis store setup, LMCache configs, smoke / warm-restart / bandwidth tests, `TROUBLESHOOTING.md` |
 | `workload/` | `workload_gen.py`: sends requests to vLLM and logs TTFT per request |
 | `policy/` | `policy.py`: hotness ranking and the reactive/hybrid policies; `test_policy.py` |
-| `emulator/` | `preempt.py`: one emulated preemption (or a steady-state run); the midterm run scripts; `summarize.py` |
-| `analysis/` | `plots.py`: the three figure types; `make_figures.sh`: every midterm figure from `results/runs/` |
-| `results/` | Every run's logs and events, the midterm tables, run and spend logs, one-off measurements (`results/README.md`) |
-| `figures/` | Midterm figures (PNG) and the plotted numbers (CSV) |
+| `emulator/` | `preempt.py`: one emulated preemption (or a steady-state run); the run scripts (`run_midterm.sh`, `run_extra.sh`, `run_confirm.sh`); `summarize.py` |
+| `analysis/` | `plots.py`: the three figure types; `cost_model.py`: $ per 1M tokens vs. preemption rate; `make_final_figures.sh`: every final figure; `make_figures.sh`: the midterm figures |
+| `results/` | Every run's logs and events, the repeat-averaged tables, run and spend logs, one-off measurements (`results/README.md`) |
+| `figures/` | `final/`: the final figures, including the cost model; top level: the midterm figures. Each PNG has a CSV of the plotted numbers next to it |
 | `tools/` | `mock_vllm_server.py`: a fake vLLM server for testing without a GPU |
 | `docs/` | `plan.md` (plan, checklist, policy interface spec), `midterm.md` (results and slide content), `progress-log.md` (timeline and decisions) |
 
@@ -38,10 +40,11 @@ source .venv/bin/activate
 pip install httpx numpy matplotlib redis
 ```
 
-Re-make every midterm figure and table from the committed runs, without a GPU:
+Re-make every figure and table from the committed runs, without a GPU:
 
 ```bash
-bash analysis/make_figures.sh     # figures/*.png and *.csv
+bash analysis/make_final_figures.sh   # figures/final/*.png and *.csv, including the cost model
+bash analysis/make_figures.sh     # midterm figures: figures/*.png and *.csv
 python emulator/summarize.py      # results/midterm_preemption.csv, results/midterm_steady.csv
 cd policy && python test_policy.py && cd ..   # expect "all tests passed"
 ```
@@ -129,16 +132,28 @@ python emulator/preempt.py steady --strategy write-through --rate 4 --seed 1 --r
 
 A `run` starts a fresh write-through server, serves the workload for 180 s, sends the notice, asks the policy what to keep, waits the notice length, kills vLLM, deletes from Redis every prefix the strategy wouldn't have saved, restarts vLLM, and serves 180 s more. The workload never stops. Every step is timestamped in `events.json`.
 
-- **The midterm set:** `bash emulator/run_midterm.sh --rate 4` (8 configurations × 2 seeds + 3 steady-state runs), then `bash emulator/run_extra.sh --rate 4` (none and write-through at 0 s, and a 2 req/s diagnostic). Both are resumable: finished runs are skipped.
+- **The midterm set:** `bash emulator/run_midterm.sh --rate 4` (8 configurations × 2 seeds + 3 steady-state runs), then `bash emulator/run_extra.sh --rate 4` (none and write-through at 0 s, and a 2 req/s diagnostic), then `bash emulator/run_confirm.sh` (second seed of the 2 req/s diagnostic; its third reactive-at-0 s repeat, `reactive0-r3`, was never run). All three are resumable: finished runs are skipped.
 - Output per run: `results/runs/<run_id>/{requests.csv, events.json, summary.json, *.log}`, plus a row in `results/run_log.csv`.
-- **Emulation shortcuts** (state them when presenting): the replacement is a restart on the same VM, and what reactive/hybrid saved comes from deleting keys in a write-through store at the measured bandwidth. Real replacement startup (~230 s) and store bandwidth were measured separately; see `results/README.md`.
+- **Emulation shortcuts** (state them when presenting): the replacement is a restart on the same VM, and what reactive/hybrid saved comes from deleting keys in a write-through store at the measured bandwidth. The hybrid's background copy is emulated too: in a `run` it keeps the top N at the moment of notice, and in a `steady` run a separate thread writes same-sized placeholder values to Redis while vLLM uses `lmcache-local.yaml`. Real replacement startup (~230 s) and store bandwidth were measured separately; see `results/README.md`.
 
 ## 5. Tables and figures
 
 ```bash
 python emulator/summarize.py      # repeat-averaged tables, grouped by strategy and notice
-bash analysis/make_figures.sh     # all five midterm figures
+bash analysis/make_final_figures.sh   # the final figures, in figures/final/
+bash analysis/make_figures.sh     # the midterm figures, in figures/
 ```
+
+**Final figures** (`figures/final/`, the ones in the final report). The TTFT and preserved figures plot repeat 1 (`REP` in the script); the tables and the cost model average both repeats.
+
+| Figure | What it shows |
+| --- | --- |
+| `ttft_30s.png`, `ttft_0s.png`, `ttft_120s.png` | Median TTFT over time across a preemption, one line per strategy, repeat 1 |
+| `preserved.png` | Share of recent prefill work preserved vs. notice length, reactive vs. hybrid N = 8, from the `hybrid0-r1` request log |
+| `overhead.png` | Steady-state TTFT and throughput for none, write-through and hybrid |
+| `cost.png` (+ `cost.csv`) | $ per 1M output tokens meeting a 1 s TTFT SLO vs. preemptions per hour, at 0 s and 30 s notice, with on-demand for comparison (`analysis/cost_model.py`) |
+
+**Midterm figures** (`figures/`):
 
 | Figure | What it shows |
 | --- | --- |
@@ -146,7 +161,7 @@ bash analysis/make_figures.sh     # all five midterm figures
 | `figures/preserved.png` | Share of recent prefill work preserved vs. notice length, reactive vs. hybrid N = 4 / 8 / 16 |
 | `figures/overhead.png` | Steady-state TTFT, throughput and store size for none, write-through and hybrid |
 
-`analysis/plots.py` makes each figure type from any runs. See its `--help`, or the commands in `make_figures.sh`. Every figure is written with a CSV of the plotted numbers next to it.
+`analysis/plots.py` makes each figure type from any runs. See its `--help`, or the commands in `make_final_figures.sh` and `make_figures.sh`. Every figure is written with a CSV of the plotted numbers next to it.
 
 ## Testing without a GPU
 
