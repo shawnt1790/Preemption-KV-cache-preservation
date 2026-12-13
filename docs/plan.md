@@ -1,6 +1,6 @@
 # Plan: Preemption-Aware KV Cache Preservation (Group 3)
 
-The midterm checkpoint on Wed Nov 11 covers proposal weeks 1–6: testbed, workloads, preemption emulator, and all four strategies tested. The three weeks to the final presentation on Wed Dec 2 cover weeks 7–10: full experiments, the cost model, figures, and the demo.
+The midterm checkpoint on Wed Nov 11 covers proposal weeks 1–6: testbed, workloads, preemption emulator, and all four strategies tested. The three weeks to the final presentation on Wed Dec 2 cover weeks 7–10: full experiments, the cost model, and figures.
 
 Progress, decisions and deviations from this plan: `docs/progress-log.md`. Midterm results and slide content: `docs/midterm.md`.
 
@@ -45,7 +45,7 @@ No preservation and write-through don't depend on notice length, so the midterm 
 - [x] Steady-state runs for no preservation, write-through, and hybrid
 - [x] Small sweep to pick N: N = 4 / 8 / 16 in the preserved-vs-notice figure; runs use N = 8
 - [x] Midterm figures from the runs (`bash analysis/make_figures.sh`)
-- [ ] Midterm slides (content in `docs/midterm.md`) and one rehearsal
+- [x] Midterm slides (content in `docs/midterm.md`) and one rehearsal
 
 **Results shown at the midterm** (all in `docs/midterm.md`):
 
@@ -88,25 +88,22 @@ Each phase ends with a check that its milestone actually works before moving on.
 - [ ] A larger hot set or lower bandwidth, so that 30 s of notice is not enough to save everything and ordering matters
 - [ ] SpotLake-timed preemptions, only if the full runs are done
 - [ ] Check results, flag anomalies, decide reruns
-- [ ] Cost model: $ per 1M tokens vs. preemption rate for each strategy, using GCP spot and on-demand prices, storage and egress costs
+- [x] Cost model: $ per 1M tokens vs. preemption rate for each strategy, using GCP spot and on-demand prices, storage and egress costs
 
-### Weeks 9–10 (Nov 26 – Dec 1): figures, report, demo
+### Weeks 9–11 (Nov 26 – Dec 13): figures and report
 
-**Milestone:** final slides done by Sun Nov 30; dry run Mon Dec 1.
-
-- [ ] Final figures for all four comparisons
-- [ ] Record a demo video of a preemption and warm restart as a backup for the live demo
-- [ ] Report: motivation, system design, policies, methodology, results, cost model
-- [ ] Final slides (Nov 30) and dry run (Dec 1)
+- [x] Final figures for all four comparisons
+- [x] Report: motivation, system design, policies, methodology, results, cost model
+- [x] Final slides
 
 ## Final presentation deliverables (Dec 2)
 
-These are the four comparisons promised in the proposal, plus the demo.
+These are the four comparisons promised in the proposal.
 
-- [ ] TTFT over time after a preemption, all four strategies
-- [ ] Steady-state overhead: throughput, latency, storage cost
-- [ ] Cache preserved vs. notice length (0 / 30 / 120 s)
-- [ ] Cost per 1M tokens vs. preemption rate: which strategy is cheapest
+- [x] TTFT over time after a preemption, all four strategies
+- [x] Steady-state overhead: throughput, latency, storage cost
+- [x] Cache preserved vs. notice length (0 / 30 / 120 s)
+- [x] Cost per 1M tokens vs. preemption rate: which strategy is cheapest
 
 ## Risks and fallbacks
 
@@ -116,13 +113,7 @@ These are the four comparisons promised in the proposal, plus the demo.
 | No spot GPU capacity or budget runs short | Run on an on-demand or university GPU; the emulator already fakes preemptions. A disk snapshot `kv-gpu-snap` exists for a zone move |
 | Cache is small enough to flush fully in 30 s, so ordering doesn't matter | **This happened** (0.71 GB/s × 28 s ≈ 20 GB > 11.3 GB hot set). Report it as a finding, and use longer contexts, more prefixes or a lower bandwidth after the midterm |
 | A sprint slips | Drop SpotLake timing first, then the low-reuse workload; keep the four strategies on high reuse and ShareGPT |
-| Live demo fails on Dec 2 | Use the recorded demo |
 
-## How we work
-
-- Two short syncs a week (e.g., Monday to plan, Friday to check the milestone), since three weeks leaves no slack for a missed week.
-- One shared repo; one run log with a row per run (`results/run_log.csv`) and a spend log (`results/spend_log.csv`).
-- Shut the GPU VM down after every session and log spend.
 
 ## Spec: hotness score and policy interface
 
