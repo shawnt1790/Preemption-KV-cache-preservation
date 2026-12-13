@@ -1,7 +1,5 @@
 # Plan: Preemption-Aware KV Cache Preservation (Group 3)
 
-Started Nov 8, 2026; updated Nov 10, 2026.
-
 The midterm checkpoint on Wed Nov 11 covers proposal weeks 1–6: testbed, workloads, preemption emulator, and all four strategies tested. The three weeks to the final presentation on Wed Dec 2 cover weeks 7–10: full experiments, the cost model, figures, and the demo.
 
 Progress, decisions and deviations from this plan: `docs/progress-log.md`. Midterm results and slide content: `docs/midterm.md`.
@@ -84,7 +82,6 @@ Each phase ends with a check that its milestone actually works before moving on.
 
 **Milestone:** complete results table for every configuration, and a working cost model.
 
-- [ ] Address midterm feedback in the policies or experiment design
 - [ ] Test whether the replacement can serve cache hits first (scheduler priority or spare capacity), since head-of-line blocking hides the hybrid's benefit at 0 s notice
 - [ ] Low-reuse (unique prompts) control workload runs
 - [ ] Full runs: 4 strategies × 3 workloads × 3 notice lengths, 3 repeats each
@@ -110,7 +107,6 @@ These are the four comparisons promised in the proposal, plus the demo.
 - [ ] Steady-state overhead: throughput, latency, storage cost
 - [ ] Cache preserved vs. notice length (0 / 30 / 120 s)
 - [ ] Cost per 1M tokens vs. preemption rate: which strategy is cheapest
-- [ ] Demo of a preemption and warm restart (live, with a recorded backup)
 
 ## Risks and fallbacks
 
